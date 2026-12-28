@@ -1,0 +1,67 @@
+** Drc report for /mnt/project-files/ic7300-tokei-awase/hardware/tokei-awase-board.kicad_pcb **
+** Created on 2026-12-26 06:34:35 **
+
+** Found 19 DRC violations **
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 103.1000 mm): Footprint R4
+[lib_footprint_issues]: Footprint 'SOT-23-5' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(103.7000 mm, 93.2500 mm): Footprint U2
+[lib_footprint_issues]: Footprint 'D_SOD-123' not found in library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(93.6000 mm, 108.4000 mm): Footprint D1
+[lib_footprint_issues]: Footprint 'SOT-23' not found in library 'Package_TO_SOT_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 111.3000 mm): Footprint Q1
+[lib_footprint_issues]: Footprint 'LED_0603_1608Metric' not found in library 'LED_SMD'.
+    Local override; Severity: warning
+    @(96.9000 mm, 104.9000 mm): Footprint LED1
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(103.1500 mm, 99.5000 mm): Footprint C1
+[lib_footprint_issues]: Footprint 'LED_0603_1608Metric' not found in library 'LED_SMD'.
+    Local override; Severity: warning
+    @(96.9000 mm, 103.1000 mm): Footprint LED2
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(102.5625 mm, 96.5500 mm): Footprint C2
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 94.1000 mm): Footprint R9
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 99.5000 mm): Footprint R6
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 101.3000 mm): Footprint R5
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 108.5000 mm): Footprint R1
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 97.7000 mm): Footprint R7
+[lib_footprint_issues]: Footprint 'D_SOD-123' not found in library 'Diode_SMD'.
+    Local override; Severity: warning
+    @(96.1000 mm, 108.4000 mm): Footprint D2
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 92.3000 mm): Footprint R10
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 95.9000 mm): Footprint R8
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 104.9000 mm): Footprint R3
+[lib_footprint_issues]: Footprint 'R_0603_1608Metric' not found in library 'Resistor_SMD'.
+    Local override; Severity: warning
+    @(100.0000 mm, 106.7000 mm): Footprint R2
+[lib_footprint_issues]: Footprint 'C_0603_1608Metric' not found in library 'Capacitor_SMD'.
+    Local override; Severity: warning
+    @(104.8375 mm, 96.5500 mm): Footprint C3
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

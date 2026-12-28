@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RigClock の設定</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#05080d;color:#e8f0ff;font-family:system-ui,sans-serif;font-size:16px;line-height:1.5}
+main{max-width:460px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0}
+section{background:#0c1420;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.net{border:1px solid #24364f;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px}
+label{display:block;font-size:14px;color:#b9c8de}
+input[type=text],input[type=password],input[type=number],select{width:100%;min-height:46px;margin-top:4px;padding:0 12px;border:1px solid #3d5a80;border-radius:8px;background:#05080d;color:#e8f0ff;font-size:16px}
+.check{display:flex;gap:12px;align-items:center;min-height:44px;font-size:16px;color:#e8f0ff}
+.check input{width:24px;height:24px;flex:none}
+button{min-height:46px;padding:0 16px;border:1px solid #3d5a80;border-radius:8px;background:#12233a;color:#e8f0ff;font-size:16px}
+button:disabled{opacity:.5}
+.main{background:#1463c9;border-color:#1463c9;font-weight:700;min-height:54px}
+#found,.row{display:flex;flex-wrap:wrap;gap:8px}
+.sub{font-size:14px;color:#9fb0c8;margin:0}
+.out{white-space:pre-line;margin:0}
+#msg{min-height:24px;color:#ffcf70;white-space:pre-line}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#8fc4ff}
+details[open]{display:flex;flex-direction:column;gap:10px}
+details label{margin-bottom:10px}
+a{color:#8fc4ff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>RigClock の設定</h1>
+<form id="login" hidden><label>合言葉<input id="now" type="password" autocomplete="current-password"></label><p><button>開く</button></p></form>
+<section id="usb" hidden><h2>USB でつなぐ</h2>
+<p class="sub">装置を USB-C でパソコンにつなぎ、下のボタンで「USB JTAG/serial debug unit」を選びます。Thonny などを開いているときは閉じてください。</p>
+<button type="button" class="main" id="open">装置を選ぶ</button></section>
+<section id="now-state" hidden><h2>今の状態</h2><p class="out" id="state"></p></section>
+<section id="phone" hidden><h2>スマートフォンの時刻で合わせる</h2>
+<p class="sub">インターネットのない場所で使います。スマートフォンの「日付と時刻」は「自動設定」にしておきます。無線機の電源を入れてから押してください。</p>
+<button type="button" class="main" id="sync">今の時刻で合わせる</button><p id="sync-msg" role="status"></p></section>
+<form id="form" hidden style="display:flex;flex-direction:column;gap:18px">
+<section><h2>Wi-Fi の接続先</h2>
+<p class="sub">見つかった 2.4GHz の Wi-Fi です。押すと下に入ります。</p>
+<div id="found">探しています</div>
+<p class="sub">iPhone のインターネット共有が一覧に出ないときは、名前を手で入れます。名前は「設定 → 一般 → 情報 → 名前」と同じです。「互換性を優先」はオンにします。</p>
+<div id="nets" style="display:flex;flex-direction:column;gap:10px"></div>
+<button type="button" id="add">接続先を追加</button></section>
+<section><h2>無線機</h2>
+<label>機種<select id="model"></select></label>
+<label>CI-V アドレス（16 進）<input type="text" id="addr" maxlength="3" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+<p class="sub" id="addr-hint"></p>
+<label>ボーレート（CI-V の通信速度）<select id="baud"><option>4800</option><option>9600</option><option>19200</option></select></label>
+<p class="sub">無線機の CI-V の設定と同じにします。無線機が Auto なら 19200 のままで使えます。</p></section>
+<section><h2>時刻合わせ</h2>
+<label class="check"><input type="checkbox" id="write">無線機に時刻を書き込む</label>
+<p class="sub">オフの間は読み出すだけで、無線機の時計は変わりません。</p>
+<label>NTP サーバー<input type="text" id="ntp" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+<label>時差（分）。日本は 540<input type="number" id="utc" required></label>
+<label>無線機をつけたままのとき、合わせ直す間隔（時間）。0 は合わせ直さない。USB 給電中だけ<input type="number" id="resync" required></label></section>
+<section><h2>メーター画面</h2>
+<label class="check"><input type="checkbox" id="web">USB 給電中に使う</label>
+<label>合言葉（6 文字以上の英数字）<input type="password" id="key" autocomplete="new-password" autocapitalize="off"></label>
+<p class="sub">ほかで使っているパスワードは使わないでください。</p>
+<p class="sub out" id="where"></p></section>
+<section><details><summary>詳細設定</summary>
+<label>電池: 無線機を確認する間隔（秒）。長いほど電池が持つ<input type="number" id="poll" required></label>
+<label>電池: 結果を LED で見せて、眠るまでの時間（秒）<input type="number" id="show" required></label>
+<label>電池: 時刻が取れないとき、あきらめるまでの時間（秒）<input type="number" id="tmo" required></label>
+<label>USB: 画面を使わないとき、Wi-Fi を切るまでの時間（分）。0 は切らない<input type="number" id="idle" required></label>
+<label>書き込みの補正（ミリ秒）。較正で決める<input type="number" id="lead" required></label>
+</details></section>
+<button class="main" id="save">保存して再起動</button>
+</form>
+<section id="cal" hidden><h2>時計の精度</h2>
+<p class="out" id="result"></p>
+<div class="row"><button type="button" id="check">ずれを測る（約 1 分）</button><button type="button" id="calib">較正する（5〜8 分）</button><button type="button" id="use" hidden>補正の値を入れる</button></div>
+<p class="sub">「ずれを測る」は読み出すだけです。<span id="calib-hint">「較正する」は、途中でわざとずれた時刻を書き、最後に正しい時刻へ戻します。</span></p></section>
+<div id="msg" role="status">読み込んでいます</div>
+<a id="back" href="/" hidden>メーター画面に戻る</a>
+</main>
+<script>
+function $(id) { return document.getElementById(id); }
+var USB = location.protocol === 'file:', TAG = '#rigclock ', NUM = ['utc', 'resync', 'lead', 'poll', 'show', 'tmo', 'idle'];
+var key = '', saved = [], models = {}, host = '', running = false, lead = null;
+try { key = localStorage.getItem('key') || ''; } catch (e) {}
+
+// 装置とのやり取り。op は get、scan、set、task。装置から開いたときは Wi-Fi、パソコンのファイルとして開いたときは USB を使う
+function fail(text, status) { var e = new Error(text); e.told = true; e.status = status; return e; }
+function http(op, v) {
+  var o = { method: op === 'set' || op === 'task' ? 'POST' : 'GET', headers: { 'X-Key': encodeURIComponent(key) }, cache: 'no-store' };
+  if (op === 'set') o.body = JSON.stringify(v);
+  if (op === 'task') o.body = JSON.stringify(typeof v === 'string' ? { task: v } : v);
+  return fetch(op === 'task' ? '/t' : op === 'scan' ? '/s?scan' : '/s', o).then(function (r) {
+    if (r.status === 403) throw fail('合言葉が違います', 403);
+    if (!r.ok) return r.text().then(function (t) { throw fail(t || '装置がエラーを返しました'); });
+    return o.method === 'GET' ? r.json() : {};
+  });
+}
+var port = null, waiting = {}, chain = Promise.resolve();
+function ascii(s) { return s.replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); }); }
+async function listen() {
+  var dec = new TextDecoder(), buf = '';
+  try {
+    while (port.readable) {
+      var rd = port.readable.getReader();
+      try {
+        for (;;) {
+          var x = await rd.read();
+          if (x.done) break;
+          buf += dec.decode(x.value, { stream: true });
+          var lines = buf.split(/\r?\n/); buf = lines.pop();
+          lines.forEach(function (ln) {
+            var at = ln.indexOf(TAG), v;
+            if (at < 0) return;
+            try { v = JSON.parse(ln.slice(at + TAG.length)); } catch (e) { return; }
+            var w = waiting[v.op];
+            if (!w) return;
+            delete waiting[v.op];
+            if (v.error) w.no(fail(v.error)); else w.ok(v);
+          });
+        }
+      } finally { rd.releaseLock(); }
+      if (x && x.done) break;
+    }
+  } catch (e) {}
+  port = null; $('usb').hidden = false;
+}
+async function serial(op, v) {
+  if (!port) throw fail('USB がつながっていません。装置を選び直してください。');
+  var req = { op: op }, p = port;
+  if (op === 'set') req.v = v;
+  if (op === 'task') req.task = v;
+  var answer = new Promise(function (ok, no) {
+    waiting[op] = { ok: ok, no: no };
+    setTimeout(function () { if (waiting[op] && waiting[op].ok === ok) { delete waiting[op]; no(new Error('timeout')); } }, op === 'scan' ? 12000 : 3000);
+  });
+  answer.catch(function () {});
+  chain = chain.then(async function () {      // 2 つの要求が混ざらないよう、順に送る
+    var wr = p.writable.getWriter();
+    try {
+      var b = new TextEncoder().encode('\n' + TAG + ascii(JSON.stringify(req)) + '\n');
+      for (var i = 0; i < b.length; i += 48) await wr.write(b.slice(i, i + 48));
+    } finally { wr.releaseLock(); }
+  }).catch(function () {});
+  return answer;
+}
+var api = USB ? serial : http;
+
+function addNet(name) {
+  var d = document.createElement('div'); d.className = 'net';
+  d.innerHTML = '<label>Wi-Fi の名前（SSID）<input type="text" autocapitalize="off" autocorrect="off" spellcheck="false"></label>' +
+    '<label>パスワード<input type="password" autocomplete="off"></label>' +
+    '<label class="check"><input type="checkbox">パスワードを表示</label><button type="button">この接続先を消す</button>';
+  var i = d.querySelectorAll('input');
+  i[0].value = name || '';
+  function hint() { i[1].placeholder = saved.indexOf(i[0].value) >= 0 ? '保存済み（変えるときだけ入力）' : ''; }
+  i[0].addEventListener('input', hint); hint();
+  i[2].addEventListener('change', function () { i[1].type = i[2].checked ? 'text' : 'password'; });
+  d.querySelector('button').addEventListener('click', function () { d.remove(); });
+  $('nets').appendChild(d);
+  return i;
+}
+function pick(name) {
+  var rows = $('nets').children, i;
+  for (var k = 0; k < rows.length; k++) {
+    i = rows[k].querySelectorAll('input');
+    if (i[0].value === name) { i[1].focus(); return; }
+    if (!i[0].value) { i[0].value = name; i[0].dispatchEvent(new Event('input')); i[1].focus(); return; }
+  }
+  addNet(name)[1].focus();
+}
+function showFound(names) {
+  $('found').textContent = names.length ? '' : '見つかりませんでした。名前を手で入れてください。';
+  names.forEach(function (n) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = n;
+    b.addEventListener('click', function () { pick(n); });
+    $('found').appendChild(b);
+  });
+}
+var CODES = { 0: '時刻を合わせました', 1: '読み出しだけ成功しました（書き込みはオフ）', 2: '時刻を取れませんでした。Wi-Fi か NTP サーバーを確かめてください',
+  3: '無線機が応答しませんでした', 4: '送ったものが戻りませんでした。配線を確かめてください', 5: '書き込み前の検査に通りませんでした',
+  6: '無線機への書き込みに失敗しました', 7: '読み戻した値が合いませんでした' };
+function sec(ms) { return (Math.abs(ms) / 1000).toFixed(2) + ' 秒' + (ms > 0 ? '遅れ' : ms < 0 ? '進み' : ''); }
+function when(ms) { return new Date(ms).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+function showState(v) {
+  var s = v.state || {}, r = v.result || {}, c = r.check, k = r.cal, out = [];
+  if ('rig' in s) out.push('無線機: ' + (s.rig ? '応答あり' : '応答なし'));
+  if (s.mv > 2000) out.push('電池: ' + (s.mv / 1000).toFixed(2) + ' V');
+  if (s.code !== null && s.code !== undefined) out.push('起動後の結果: ' + CODES[s.code]);
+  if (r.set) out.push('最後に合わせた時刻: ' + when(r.set));
+  $('now-state').hidden = !out.length; $('state').textContent = out.join('\n');
+  out = [];
+  if (c && c.code) out.push('ずれの測定: ' + CODES[c.code]);
+  else if (c) out.push('ずれ: ' + sec(c.off) + '（' + when(c.at) + ' に測定）' + (c.day !== null ? '\n1 日あたり: 約 ' + sec(c.day) : '\n1 日あたりの進み遅れは、合わせてから 6 時間以上たって測ると出ます。'));
+  lead = null;
+  if (k && k.code) out.push('較正: ' + CODES[k.code]);
+  else if (k && k.late) out.push('較正: 日付の変わり目が近いので、測りませんでした。0 時を過ぎてからやり直してください。');
+  else if (k) {
+    out.push('較正（' + when(k.at) + '）\n時刻を書いたとき、秒は ' + (k.reset === null ? '判定できませんでした' : k.reset ? '0 に戻ります' : '0 に戻りません。この装置では秒を合わせられません') + '。\n合わせた直後のずれ: ' + sec(k.residual));
+    if ('lead' in k && k.lead !== v.lead) { lead = k.lead; out.push('すすめる補正: ' + lead + ' ミリ秒'); }
+  }
+  $('result').textContent = out.join('\n') || 'まだ測っていません。';
+  $('use').hidden = lead === null;
+  running = !!v.task;
+  // 使えないときは出さない。測定には無線機の応答と Wi-Fi、較正にはさらに書き込みの許可が要る
+  $('cal').hidden = !!v.setup || !running && !(s.rig && v.wifi.length);
+  $('calib').hidden = $('calib-hint').hidden = !v.write;
+  $('phone').hidden = !v.setup;
+  lock(running);
+}
+function hex(n) { return ('0' + n.toString(16).toUpperCase()).slice(-2); }
+// 機種を選ぶと、アドレスをその機種の既定値にする
+function hintAddr() {
+  var m = $('model').value;
+  $('addr-hint').textContent = m + ' の既定値は ' + hex(models[m]) + 'h です。無線機側で変えていなければ、このままにします。' +
+    (m === 'IC-7300' ? '' : '\nメーター画面の目盛りは IC-7300 の値で計算するので、この機種では合いません。');
+}
+$('model').addEventListener('change', function () { $('addr').value = hex(models[$('model').value]); hintAddr(); });
+// メーター画面の開き方。ip は、装置がメーター画面を出しているときだけ入る
+function showWhere(v) {
+  function link(name) { var a = document.createElement('a'); a.href = a.textContent = 'http://' + name + '/'; a.target = '_blank'; a.rel = 'noopener'; return a; }
+  var p = $('where');
+  p.textContent = '開き方: 自動では開きません。保存して再起動した後、装置と同じ Wi-Fi につないだスマートフォンかパソコンのブラウザーで、次を開いて合言葉を入れます。\n';
+  p.append(link(v.host + '.local'));
+  if (v.ip) p.append('\n開けないときは、こちらを開きます（番号は変わることがあります）。\n', link(v.ip));
+  else p.append('\n開けないときに使う番号は、装置が Wi-Fi につながった後、パソコンから USB でこの画面を開き直すと、ここに出ます。');
+}
+function fill(v) {
+  models = v.models; $('model').textContent = '';
+  Object.keys(models).sort().forEach(function (m) { $('model').add(new Option(m, m)); });
+  $('model').value = v.model; $('addr').value = hex(v.addr); $('baud').value = v.baud; hintAddr();
+  saved = v.wifi; host = v.host;
+  $('nets').textContent = '';
+  saved.forEach(addNet);
+  if (!saved.length) addNet('');
+  NUM.forEach(function (n) { $(n).value = v[n]; });
+  $('ntp').value = v.ntp; $('write').checked = v.write; $('web').checked = v.web;
+  $('key').placeholder = v.key ? '保存済み（変えるときだけ入力）' : '';
+  showWhere(v);
+  $('login').hidden = true; $('usb').hidden = true; $('form').hidden = false; $('back').hidden = !!v.setup || USB;
+  $('msg').textContent = '';
+  showState(v);
+}
+function load(tries) {
+  api('get').then(function (v) {
+    try { if (!v.setup && !USB) localStorage.setItem('key', key); } catch (e) {}
+    fill(v);
+    if (running) follow();
+    api('scan').then(function (f) { showFound(f.found); }, function (e) { $('found').textContent = e.told ? e.message : '探せませんでした。名前を手で入れてください。'; });
+  }).catch(function (e) {
+    if (e.status === 403) { $('login').hidden = false; $('msg').textContent = key ? e.message : ''; return; }
+    if (USB && tries > 0 && port) { $('msg').textContent = '装置の返事を待っています'; setTimeout(function () { load(tries - 1); }, 1000); return; }
+    $('msg').textContent = USB ? '装置の返事がありません。選んだ機器と、装置のプログラムの版を確かめてください。' : '装置と通信できません。Wi-Fi のつなぎ先を確かめて、開き直してください。';
+  });
+}
+// 開いた後に無線機の電源が入ったら、測定の欄を出す（切れたら隠す）。入力中の値には触らない
+setInterval(function () {
+  function idle() { return !$('form').hidden && !$('save').disabled && !running && $('phone').hidden && !document.hidden; }
+  if (idle() && (!USB || port)) api('get').then(function (v) { if (idle()) showState(v); }, function () {});
+}, 10000);
+// 測定が終わるまで、5 秒ごとに様子を見る。Wi-Fi のときは測定中に返事が途切れる
+function lock(on) { $('check').disabled = $('calib').disabled = $('sync').disabled = $('save').disabled = on; }
+function follow(phone) {
+  var end = Date.now() + 15 * 60000;
+  phone = phone === true;
+  $('msg').textContent = phone ? '合わせています。分の変わり目に書くので、1 分ほど待ってください。' : '測定しています。このまま待ってください。';
+  (function again() {
+    setTimeout(function () {
+      api('get').then(function (v) { showState(v); if (running) again(); else $('msg').textContent = phone ? CODES[v.state.code] + '。' : '測定が終わりました。'; },
+        function () { if (Date.now() < end) again(); else { $('msg').textContent = '測定の結果を受け取れませんでした。開き直してください。'; lock(false); } });
+    }, phone ? 2000 : 5000);
+  })();
+}
+function task(name) {
+  lock(true);
+  api('task', name).then(follow, refused);
+}
+function refused(e) { lock(false); $('msg').textContent = e.told ? e.message : '装置と通信できません。'; }
+// スマートフォンと装置の時計の差を、NTP と同じ考えで求める。8 回やり取りし、往復がいちばん速かった回を使う
+async function sync() {
+  lock(true); $('msg').textContent = '時刻を送っています。';
+  try {
+    var best = null;
+    for (var i = 0; i < 8; i++) {
+      var a = Date.now(), r = await fetch('/p', { headers: { 'X-Key': '' }, cache: 'no-store' }), b = Date.now();
+      if (!r.ok) throw fail('装置がエラーを返しました');
+      var t = (await r.json()).t;
+      if (b >= a && (!best || b - a < best.rtt)) best = { rtt: b - a, utc: Math.round((a + b) / 2), at: t };
+    }
+    if (!best || best.rtt > 1000) throw fail('通信が遅く、正確に合わせられません。装置に近づけて、もう一度押してください。');
+    await http('task', { task: 'phone', utc: best.utc, at: best.at });
+    follow(true);
+  } catch (e) { refused(e); }
+}
+$('sync').addEventListener('click', sync);
+// 合わせている間の文は、押したボタンのすぐ下にも出す
+new MutationObserver(function () { $('sync-msg').textContent = $('msg').textContent; }).observe($('msg'), { childList: true, characterData: true, subtree: true });
+$('check').addEventListener('click', function () { task('check'); });
+$('calib').addEventListener('click', function () { task('cal'); });
+$('use').addEventListener('click', function () {
+  $('lead').value = lead; document.querySelector('details').open = true; $('lead').focus();
+  $('msg').textContent = '補正の値を入れました。「保存して再起動」を押すと有効になります。';
+});
+$('login').addEventListener('submit', function (e) { e.preventDefault(); key = $('now').value; load(0); });
+$('add').addEventListener('click', function () { addNet('')[0].focus(); });
+$('form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var ad = $('addr').value.trim().replace(/h$/i, '');
+  if (!/^[0-9a-f]{0,2}$/i.test(ad)) { $('msg').textContent = 'CI-V アドレスは 01 から DF の 16 進で入れてください。'; $('addr').focus(); return; }
+  var v = { model: $('model').value, addr: ad ? parseInt(ad, 16) : null, baud: Number($('baud').value), wifi: [], key: $('key').value || null, web: $('web').checked, write: $('write').checked, ntp: $('ntp').value.trim() };
+  NUM.forEach(function (n) { v[n] = Number($(n).value); });
+  Array.prototype.forEach.call($('nets').children, function (d) {
+    var i = d.querySelectorAll('input');
+    if (i[0].value) v.wifi.push({ s: i[0].value, p: i[1].value || null });
+  });
+  $('save').disabled = true; $('msg').textContent = '保存しています';
+  api('set', v).then(function () {
+    try { if (v.key && !USB) localStorage.setItem('key', v.key); } catch (e) {}
+    $('form').hidden = $('cal').hidden = $('now-state').hidden = $('phone').hidden = true;
+    $('msg').textContent = '保存しました。装置が再起動します。' + (USB ? '' : '\nスマートフォンをいつもの Wi-Fi に戻してください。') +
+      (v.web ? '\n時刻合わせの後、http://' + host + '.local/ でメーター画面を開けます。' : '');
+  }).catch(function (e) {
+    $('save').disabled = false;
+    $('msg').textContent = e.told ? e.message : '返事がありません。保存できたか分からないので、開き直して確かめてください。';
+  });
+});
+if (!USB) load(0);
+else if (!('serial' in navigator)) $('msg').textContent = 'このブラウザーでは USB を使えません。パソコンの Chrome か Edge で開いてください。';
+else {
+  $('usb').hidden = false; $('msg').textContent = '';
+  $('open').addEventListener('click', function () {
+    navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] }).then(function (p) {
+      return p.open({ baudRate: 115200 }).then(function () { port = p; listen(); load(15); });
+    }).catch(function (e) { $('msg').textContent = e.name === 'NotFoundError' ? '装置が選ばれませんでした。' : 'USB を開けませんでした。ほかのソフトが使っていないか確かめてください。'; });
+  });
+}
+</script>
+</body>
+</html>

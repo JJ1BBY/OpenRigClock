@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.kicad_prl
+settings.json
+settings.json.new
+result.json
+result.json.new

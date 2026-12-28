@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>リモートメーター</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#05080d;color:#e8f0ff;font-family:system-ui,sans-serif}
+main{max-width:430px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:18px}
+.row{display:flex;justify-content:space-between;font-size:14px}
+.top{color:#8fb4e0}.tx{color:#ff8a7a;font-weight:700}
+#f{font-size:min(52px,13vw);font-weight:700;letter-spacing:1px;text-align:center;font-variant-numeric:tabular-nums}
+#bars{background:#0c1420;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:16px}
+.cells{display:flex;gap:2px;height:24px;margin:5px 0}.cells i{flex:1;background:#1b2a40}
+.ticks{position:relative;height:15px;font-size:12px;color:#9fb0c8}
+.ticks span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
+#small{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#small div{background:#0c1420;border-radius:8px;padding:12px;text-align:center;font-size:13px;color:#9fb0c8}
+#small b{display:block;font-size:22px;color:#e8f0ff;font-variant-numeric:tabular-nums}
+#msg{min-height:20px;font-size:14px;color:#ffcf70;text-align:center}
+form{display:flex;gap:10px;flex-wrap:wrap;font-size:16px}
+form label{width:100%}
+input{flex:1;min-width:0;min-height:48px;padding:0 12px;border:1px solid #3d5a80;border-radius:8px;background:#0c1420;color:#e8f0ff;font-size:16px}
+button{min-height:48px;padding:0 20px;border:1px solid #3d5a80;border-radius:8px;background:#12233a;color:#e8f0ff;font-size:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="row top"><span>リモートメーター　<a href="/setup" style="color:#8fc4ff">設定</a></span><span id="mode"></span></div>
+<form id="login" hidden><label for="key">合言葉（設定画面で決めたもの）</label><input id="key" type="password" autocomplete="current-password"><button>表示する</button></form>
+<div id="f">-.---.---</div>
+<div id="bars"></div>
+<div id="small"><div>Vd<b id="vd">-</b></div><div>Id<b id="id">-</b></div><div>COMP<b id="comp">-</b></div></div>
+<div id="msg" role="status"></div>
+</main>
+<script>
+// 読み出し値から目盛りへの換算。点はアイコムの補足説明書の値で、間は直線でつなぐ
+var CAL = {
+  po: [[0, 0], [143, 50], [213, 100]],
+  swr: [[0, 1], [48, 1.5], [80, 2], [120, 3]],
+  alc: [[0, 0], [120, 100]],
+  comp: [[0, 0], [130, 15], [241, 30]],
+  vd: [[0, 0], [13, 10], [241, 16]],
+  id: [[0, 0], [97, 10], [146, 15], [241, 25]]
+};
+function conv(name, raw) {
+  var p = CAL[name], i = 1;
+  while (i < p.length - 1 && raw > p[i][0]) i++;
+  var a = p[i - 1], b = p[i];
+  return a[1] + (Math.min(raw, b[0]) - a[0]) * (b[1] - a[1]) / (b[0] - a[0]);
+}
+function sText(r) { return r <= 120 ? 'S' + Math.round(r / 120 * 9) : 'S9+' + Math.round((Math.min(r, 241) - 120) / 121 * 60) + 'dB'; }
+function fText(f) { var s = String(f); while (s.length < 7) s = '0' + s; return s.slice(0, -6) + '.' + s.slice(-6, -3) + '.' + s.slice(-3); }
+var BARS = [
+  { k: 's', n: 'S', max: 241, red: 120, t: sText, ticks: [[0, '0'], [67, '5'], [120, '9'], [180, '+30'], [241, '+60']] },
+  { k: 'po', n: 'Po', max: 213, red: 999, t: function (r) { return Math.round(conv('po', r)) + '%'; }, ticks: [[0, '0'], [143, '50'], [213, '100%']] },
+  { k: 'swr', n: 'SWR', max: 120, red: 80, t: function (r) { return r > 120 ? '3.0以上' : conv('swr', r).toFixed(1); }, ticks: [[0, '1.0'], [48, '1.5'], [80, '2.0'], [120, '3.0']] },
+  { k: 'alc', n: 'ALC', max: 120, red: 999, t: function (r) { return Math.round(conv('alc', r)) + '%'; }, ticks: [[0, '最小'], [120, '最大']] }
+];
+function $(id) { return document.getElementById(id); }
+if (typeof document !== 'undefined') start();
+function start() {
+  var N = 30, key = '', timer = 0;
+  try { key = localStorage.getItem('key') || ''; } catch (e) {}
+  BARS.forEach(function (b) {
+    var d = document.createElement('div'), h = '<div class="row"><b>' + b.n + '</b><span>-</span></div><div class="cells">';
+    for (var i = 0; i < N; i++) h += '<i></i>';
+    h += '</div><div class="ticks">';
+    b.ticks.forEach(function (t) { h += '<span style="left:' + t[0] / b.max * 100 + '%">' + t[1] + '</span>'; });
+    d.innerHTML = h + '</div>';
+    b.text = d.querySelector('.row span'); b.cells = d.querySelectorAll('i');
+    $('bars').appendChild(d);
+  });
+  function show(v) {
+    BARS.forEach(function (b) {
+      var r = v[b.k], none = r === null || r === undefined;
+      b.text.textContent = none ? '-' : b.t(r);
+      for (var i = 0; i < N; i++) b.cells[i].style.background = !none && i / N < r / b.max ? (i / N >= b.red / b.max ? '#ff5a4a' : '#4fd1ff') : '';
+    });
+    function put(id, dig, unit) { $(id).textContent = v[id] === null || v[id] === undefined ? '-' : conv(id, v[id]).toFixed(dig) + unit; }
+    put('vd', 1, 'V'); put('id', 1, 'A'); put('comp', 0, 'dB');
+    $('f').textContent = v.f ? fText(v.f) : '-.---.---';
+    $('mode').textContent = v.rig ? (v.tx ? '送信 ' : '受信 ') + (v.m || '') + (v.d ? '-D' : '') : '';
+    $('mode').className = v.tx ? 'tx' : '';
+  }
+  function login(msg) { $('login').hidden = false; $('msg').textContent = msg; show({}); }
+  function next(ms) { clearTimeout(timer); timer = setTimeout(poll, ms); }
+  function poll() {
+    if (document.hidden) return;
+    var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 4000);
+    fetch('/m', { headers: { 'X-Key': encodeURIComponent(key) }, signal: ac.signal, cache: 'no-store' }).then(function (r) {
+      if (r.status === 403) { login('合言葉が違います'); return null; }
+      if (!r.ok) throw 0;
+      return r.json();
+    }).then(function (v) {
+      clearTimeout(to);
+      if (!v) return;
+      $('login').hidden = true;
+      try { localStorage.setItem('key', key); } catch (e) {}
+      show(v);
+      $('msg').textContent = v.rig ? '' : '無線機の応答がありません';
+      next(v.rig ? 50 : 1000);
+    }).catch(function () { clearTimeout(to); show({}); $('msg').textContent = '装置と通信できません。再試行しています'; next(1500); });
+  }
+  $('login').addEventListener('submit', function (e) { e.preventDefault(); key = $('key').value; $('msg').textContent = ''; next(0); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && $('login').hidden) next(0); });
+  if (key) next(0); else login('');
+}
+</script>
+</body>
+</html>

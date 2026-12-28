@@ -1,0 +1,61 @@
+** Drc report for /mnt/project-files/ic7300-tokei-awase/hardware-tht/tokei-awase-board-tht.kicad_pcb **
+** Created on 2026-12-26 03:21:26 **
+
+** Found 17 DRC violations **
+[lib_footprint_issues]: Footprint 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' not found in library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(110.4700 mm, 114.6900 mm): Footprint R9
+[lib_footprint_issues]: Footprint 'LED_D3.0mm' not found in library 'LED_THT'.
+    Local override; Severity: warning
+    @(102.5000 mm, 121.3000 mm): Footprint LED1
+[lib_footprint_issues]: Footprint 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' not found in library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(110.4700 mm, 111.6800 mm): Footprint R8
+[lib_footprint_issues]: Footprint 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' not found in library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(110.4700 mm, 99.6400 mm): Footprint R4
+[lib_footprint_issues]: Footprint 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' not found in library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(110.4700 mm, 105.6600 mm): Footprint R6
+[lib_footprint_issues]: Footprint 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' not found in library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(110.4700 mm, 93.6200 mm): Footprint R2
+[lib_footprint_issues]: Footprint 'C_Rect_L7.0mm_W3.5mm_P5.00mm' not found in library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(96.7000 mm, 118.9000 mm): Footprint C2
+[lib_footprint_issues]: Footprint 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' not found in library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(110.4700 mm, 96.6300 mm): Footprint R3
+[lib_footprint_issues]: Footprint 'LED_D3.0mm' not found in library 'LED_THT'.
+    Local override; Severity: warning
+    @(107.8500 mm, 121.3000 mm): Footprint LED2
+[lib_footprint_issues]: Footprint 'C_Disc_D3.0mm_W1.6mm_P2.50mm' not found in library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(92.0000 mm, 112.1000 mm): Footprint C1
+[lib_footprint_issues]: Footprint 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' not found in library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(110.4700 mm, 102.6500 mm): Footprint R5
+[lib_footprint_issues]: Footprint 'C_Rect_L7.0mm_W3.5mm_P5.00mm' not found in library 'Capacitor_THT'.
+    Local override; Severity: warning
+    @(92.6900 mm, 118.9000 mm): Footprint C3
+[lib_footprint_issues]: Footprint 'D_DO-41_SOD81_P10.16mm_Horizontal' not found in library 'Diode_THT'.
+    Local override; Severity: warning
+    @(110.7800 mm, 124.0200 mm): Footprint D2
+[lib_footprint_issues]: Footprint 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' not found in library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(110.4700 mm, 108.6700 mm): Footprint R7
+[lib_footprint_issues]: Footprint 'D_DO-41_SOD81_P10.16mm_Horizontal' not found in library 'Diode_THT'.
+    Local override; Severity: warning
+    @(110.7800 mm, 120.8100 mm): Footprint D1
+[lib_footprint_issues]: Footprint 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' not found in library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(110.4700 mm, 117.7000 mm): Footprint R10
+[lib_footprint_issues]: Footprint 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' not found in library 'Resistor_THT'.
+    Local override; Severity: warning
+    @(110.4700 mm, 90.6100 mm): Footprint R1
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
